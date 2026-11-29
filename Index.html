@@ -1257,8 +1257,7 @@ body.sbB .ln h4::before{box-shadow:0 0 12px var(--ac)}
 .ln h4 .k{background:var(--c2);color:var(--mu);border-radius:999px;padding:1px 8px;font-weight:700;font-size:11.5px}
 .pm button{border-radius:8px;width:24px;height:24px;background:var(--c2);box-shadow:none;color:var(--mu)}
 .cd{border-radius:14px;padding:12px 13px 11px 15px;margin-bottom:10px}
-.ln .cd:not(.mv):not(.rs){box-shadow:inset 3px 0 0 var(--ac),var(--sh)}
-.cd.rs{border-left:0;border-radius:14px;box-shadow:inset 3px 0 0 #2f6bff,var(--sh)}
+.cd.rs{border-left:0;border-radius:14px}
 body.sbB .cd{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.028));border:1px solid rgba(255,170,220,.18)}
 body.sbB .cd:hover{border-color:rgba(255,120,190,.5)}
 .cd>b{font-size:15px;font-weight:800;letter-spacing:.01em}
@@ -5576,7 +5575,7 @@ const RETIRED_NAMES=['류상하'];
 function activeReqNames(rows){
   return [...new Set(rows.map(x=>x.reqWho).filter(Boolean).join('/').split('/').map(n=>n.trim()).filter(n=>n&&!RETIRED_NAMES.includes(n)))];
 }
-const APP_VERSION_='v2.50.0', APP_VER_DATE_='2026.11.30';
+const APP_VERSION_='v2.50.1', APP_VER_DATE_='2026.11.30';
 const CLIENT_BUILD_='1128-W';
 (function(){ const t=APP_VERSION_+' · '+APP_VER_DATE_; const a=document.getElementById('lgVer'); if(a) a.textContent='버전 '+t+'  (화면 '+CLIENT_BUILD_+')'; const b=document.getElementById('sbVer'); if(b) b.textContent=APP_VERSION_+' · '+CLIENT_BUILD_; })();
 function bldTag_(srv){ const e=$('bldTag'); if(e) e.textContent='· 화면 '+CLIENT_BUILD_+(srv?' / 서버 '+srv:''); }
