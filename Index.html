@@ -1614,9 +1614,8 @@ body.dnd-on,body.dnd-on *{user-select:none!important;-webkit-user-select:none!im
 #kb .d-roomy>.cd{padding:16px 16px 14px 17px;margin-bottom:12px}
 #kb .d-compact>.cd{padding:9px 12px 8px 14px;margin-bottom:7px}
 #kb .d-compact>.cd .cd-foot{margin-top:5px;padding-top:5px}
-#kb .d-compact>.cd>div:not(.cd-meta):not(.cd-foot):not(.sk-row){display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 #kb .d-line>.cd{padding:8px 12px 7px 14px;margin-bottom:6px}
-#kb .d-line>.cd>div:not(.cd-meta):not(.cd-foot){display:none}
+#kb .d-line>.cd>.req-one,#kb .d-line>.cd>.req-item,#kb .d-line>.cd>.sk-row{display:none}
 #kb .d-line>.cd .cd-meta{flex-wrap:nowrap;overflow:hidden}
 #kb .d-line>.cd .cd-foot{margin-top:4px;padding-top:4px;border-top:0;flex-wrap:nowrap}
 #kb .d-line>.cd .cd-foot>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -4313,7 +4312,7 @@ function go(i, fromBack){
 }
 
 function kbSet(h){ const el=$('kb'); if(window.DND&&DND.on){ DND.pend=h; return; } if(el.__h===h) return; el.__h=h; el.innerHTML=h; }
-function lbDens_(n){ return n<=1?'d-roomy':n<=3?'d-normal':n<=5?'d-compact':'d-line'; }
+function lbDens_(n){ return n<=1?'d-roomy':n<=3?'d-normal':n<=7?'d-compact':'d-line'; }
 function lbFoot_(i,all,n){
   let a='',b='';
   if(i===0){ const v=all.length?Math.round(all.reduce((x,r)=>x+age(r),0)/all.length):0; a=all.length?'평균 대기 <b>'+v+'일</b>':'대기 없음'; }
@@ -5624,7 +5623,7 @@ const RETIRED_NAMES=['류상하'];
 function activeReqNames(rows){
   return [...new Set(rows.map(x=>x.reqWho).filter(Boolean).join('/').split('/').map(n=>n.trim()).filter(n=>n&&!RETIRED_NAMES.includes(n)))];
 }
-const APP_VERSION_='v2.51.0', APP_VER_DATE_='2026.11.30';
+const APP_VERSION_='v2.51.1', APP_VER_DATE_='2026.11.30';
 const CLIENT_BUILD_='1128-W';
 (function(){ const t=APP_VERSION_+' · '+APP_VER_DATE_; const a=document.getElementById('lgVer'); if(a) a.textContent='버전 '+t+'  (화면 '+CLIENT_BUILD_+')'; const b=document.getElementById('sbVer'); if(b) b.textContent=APP_VERSION_+' · '+CLIENT_BUILD_; })();
 function bldTag_(srv){ const e=$('bldTag'); if(e) e.textContent='· 화면 '+CLIENT_BUILD_+(srv?' / 서버 '+srv:''); }
