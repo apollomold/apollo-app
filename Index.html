@@ -1570,16 +1570,28 @@ body:not(.sbB) .cartrow small{color:#ff8fa3!important}
 /* ===== 카드 끌어다 놓기 (v2.50) ===== */
 #kb .cd[onclick^="op("]{cursor:grab}
 body.dnd-on,body.dnd-on *{user-select:none!important;-webkit-user-select:none!important;cursor:grabbing!important}
-.dnd-ghost{position:fixed;left:0;top:0;z-index:9990;pointer-events:none;background:var(--c1,#fff);border:1.5px solid #e6007e;border-radius:12px;padding:8px 14px;font-weight:800;font-size:13px;box-shadow:0 14px 32px rgba(230,0,126,.35);transform:rotate(-3deg);max-width:70vw}
-.dnd-ghost small{display:block;color:#e6007e;font-weight:700;font-size:11px}
-#kb .cd.dnd-src{opacity:.35;outline:1.5px dashed #e6007e}
-#kb.dnd .ln{transition:opacity .2s,box-shadow .2s}
+.dnd-ghost{position:fixed;left:0;top:0;z-index:9990;pointer-events:none;will-change:transform}
+.dnd-ghost .cd{margin:0!important;transform:none!important;background:var(--c1,#fff);box-shadow:0 1px 2px rgba(40,20,50,.08),0 10px 22px rgba(40,20,50,.14),0 30px 56px rgba(230,0,126,.20),0 0 0 1.5px rgba(230,0,126,.5)!important;animation:none!important}
+.dnd-ghost .dlab{position:absolute;right:12px;top:-13px;z-index:2;background:#6d6678;color:#fff;border-radius:999px;padding:3px 11px;font-size:11.5px;font-weight:800;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.18);transition:background .2s,transform .2s}
+.dnd-ghost.ok .dlab{background:var(--lc,#e6007e);transform:translateY(-1px) scale(1.04)}
+#kb .cd.dnd-src{opacity:.3;outline:1.5px dashed #e6007e;outline-offset:-2px}
+#kb.dnd .ln{transition:opacity .25s,box-shadow .25s,background .25s}
 #kb.dnd .ln.dnd-no{opacity:.45;filter:grayscale(.6)}
+#kb.dnd .ln.dnd-no.dnd-shake{animation:dndNope .35s}
+@keyframes dndNope{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 #kb.dnd .ln.dnd-ok{box-shadow:0 0 0 2px var(--ac,#e6007e),0 10px 28px color-mix(in srgb,var(--ac,#e6007e) 35%,transparent)}
-#kb.dnd .ln.dnd-hot{box-shadow:0 0 0 3px var(--ac,#e6007e),0 0 36px color-mix(in srgb,var(--ac,#e6007e) 55%,transparent)}
+#kb.dnd .ln.dnd-open{box-shadow:0 0 0 3px var(--ac,#e6007e),0 16px 44px color-mix(in srgb,var(--ac,#e6007e) 40%,transparent);background:color-mix(in srgb,var(--ac,#e6007e) 6%,#fff)}
 .dnd-strip{position:sticky;top:4px;z-index:3;margin:0 0 10px;padding:9px 8px;border-radius:10px;text-align:center;font-weight:800;font-size:12.5px;background:var(--ac,#e6007e);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--ac,#e6007e) 45%,transparent);animation:dndP 1.2s ease-in-out infinite}
 .dnd-strip.no{background:rgba(120,110,135,.28);color:var(--tx);box-shadow:none;animation:none;font-weight:700}
+.ln.dnd-open>.dnd-strip:not(.no){display:none}
 @keyframes dndP{50%{transform:scale(1.025)}}
+.dnd-slot{height:0;overflow:hidden;flex:none;transition:height .38s cubic-bezier(.34,1.56,.64,1)}
+.dnd-slot>div{height:calc(100% - 10px);border-radius:14px;border:1.5px solid var(--ac,#e6007e);background:linear-gradient(180deg,color-mix(in srgb,var(--ac,#e6007e) 14%,#fff),color-mix(in srgb,var(--ac,#e6007e) 4%,#fff));display:flex;align-items:center;justify-content:center;color:var(--ac,#e6007e);font-weight:800;font-size:12.5px}
+#kb .ln.dnd-open .cd:not(.dnd-src){overflow:hidden;transition:max-height .35s cubic-bezier(.2,.8,.2,1),padding .35s cubic-bezier(.2,.8,.2,1),margin .35s cubic-bezier(.2,.8,.2,1)}
+#kb .ln.dnd-open .cd.dnd-mini{max-height:42px!important;padding-top:8px!important;padding-bottom:8px!important;margin-bottom:6px!important}
+#kb .ln.dnd-open .cd.dnd-mini>*{opacity:0;transition:opacity .2s}
+#kb .ln.dnd-open .cd.dnd-mini>b:first-of-type{opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+#kb .ln.dnd-open .cd.dnd-mini>b:first-of-type *{display:none}
 #dndDock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:9980;display:grid;grid-template-columns:repeat(4,minmax(74px,130px));gap:8px;padding:10px;border-radius:18px;background:rgba(30,24,40,.92);box-shadow:0 14px 40px rgba(0,0,0,.35);max-width:96vw}
 #dndDock .dk{border-radius:12px;padding:11px 6px;text-align:center;font-weight:800;font-size:14px;color:#fff;background:#4a4553;opacity:.45}
 #dndDock .dk small{display:block;font-weight:600;font-size:10.5px;opacity:.9}
@@ -5575,7 +5587,7 @@ const RETIRED_NAMES=['류상하'];
 function activeReqNames(rows){
   return [...new Set(rows.map(x=>x.reqWho).filter(Boolean).join('/').split('/').map(n=>n.trim()).filter(n=>n&&!RETIRED_NAMES.includes(n)))];
 }
-const APP_VERSION_='v2.50.1', APP_VER_DATE_='2026.11.30';
+const APP_VERSION_='v2.50.2', APP_VER_DATE_='2026.11.30';
 const CLIENT_BUILD_='1128-W';
 (function(){ const t=APP_VERSION_+' · '+APP_VER_DATE_; const a=document.getElementById('lgVer'); if(a) a.textContent='버전 '+t+'  (화면 '+CLIENT_BUILD_+')'; const b=document.getElementById('sbVer'); if(b) b.textContent=APP_VERSION_+' · '+CLIENT_BUILD_; })();
 function bldTag_(srv){ const e=$('bldTag'); if(e) e.textContent='· 화면 '+CLIENT_BUILD_+(srv?' / 서버 '+srv:''); }
@@ -8557,17 +8569,22 @@ function cartGo_(){
 var DND={on:false,pend:null};
 (function(){
   const LAB={accept:['▶ 접수 승인','#e6007e'],pause:['⏸ 작업 중단','#f59e0b'],resume:['↻ 작업 재개','#2f6bff'],done:['✔ 작업 완료','#16a34a']};
-  const COLK=['accept','pause','resume','done'];
+  const COLK=['accept','pause','resume','done'], COLN=['접수 대기','작업 진행','작업 중단','완료'];
   const MAP={0:[{col:1,k:'accept'}],1:[{col:2,k:'pause'},{col:3,k:'done'}],2:[{col:1,k:'resume'}],3:[]};
-  let S=null, ghost=null, dock=null, tmr=null, scrollT=null, lastXY=[0,0];
+  let S=null, ghost=null, dock=null, tmr=null, scrollT=null, lastXY=[0,0], openLn=null;
   function rowOf(card){ const m=/op\((\d+)\)/.exec(card.getAttribute('onclick')||''); return m?Number(m[1]):0; }
   function targetsOf(r){ if(!r||(r.cx&&r.cx.status==='APPROVED')) return []; return MAP[ST(r.status)]||[]; }
+  function lns(){ return [...$('kb').children]; }
+  function setLab(txt,color,ok){ if(!ghost) return; ghost.classList.toggle('ok',!!ok); if(color) ghost.style.setProperty('--lc',color); const l=ghost.querySelector('.dlab'); if(l) l.textContent=txt; }
   function begin(x,y){
     const r=S.r, T=targetsOf(r); if(!T.length){ S=null; return; }
     S.T=T; DND.on=true; document.body.classList.add('dnd-on'); S.card.classList.add('dnd-src');
     const kb=$('kb'); kb.classList.add('dnd');
-    ghost=document.createElement('div'); ghost.className='dnd-ghost'; ghost.innerHTML=escHtml(r.code)+'<small>끌어서 옮길 칸에 놓으세요</small>'; document.body.appendChild(ghost);
-    [...kb.children].forEach((ln,i)=>{
+    const rc=S.card.getBoundingClientRect(); S.w=rc.width; S.h=rc.height; S.dx=Math.min(Math.max(x-rc.left,16),rc.width-16); S.dy=Math.min(Math.max(y-rc.top,12),rc.height-12);
+    ghost=document.createElement('div'); ghost.className='dnd-ghost'; ghost.style.width=S.w+'px';
+    const cl=S.card.cloneNode(true); cl.removeAttribute('onclick'); cl.removeAttribute('data-row'); cl.classList.remove('dnd-src'); cl.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+    ghost.appendChild(cl); const lb=document.createElement('span'); lb.className='dlab'; lb.textContent='옮길 칸에 놓으세요'; ghost.appendChild(lb); document.body.appendChild(ghost);
+    lns().forEach((ln,i)=>{
       const t=T.find(z=>z.col===i); const h=ln.querySelector('h4'); const st=document.createElement('div');
       if(t){ ln.classList.add('dnd-ok'); st.className='dnd-strip'; st.textContent=LAB[t.k][0].replace(/^\S+ /,'여기에 놓으면 ');  st.setAttribute('data-k',t.k); }
       else { ln.classList.add('dnd-no'); st.className='dnd-strip no'; st.textContent='🚫 여기로는 옮길 수 없어요'; }
@@ -8579,28 +8596,47 @@ var DND={on:false,pend:null};
     move(x,y); scrollT=setInterval(autoScroll,30);
     try{ if(navigator.vibrate) navigator.vibrate(15); }catch(e){}
   }
+  /* 밀림: 들어갈 칸에 빈 자리를 열고 기존 카드는 한 줄로 접는다 */
+  function openSlot(ln){
+    if(openLn===ln) return; closeSlot(); openLn=ln; ln.classList.add('dnd-open');
+    const h4=ln.querySelector('h4'), cs=[...ln.querySelectorAll(':scope>.cd:not(.dnd-src)')];
+    cs.forEach(c=>{ c.style.maxHeight=c.offsetHeight+'px'; }); void ln.offsetHeight;
+    cs.forEach(c=>c.classList.add('dnd-mini'));
+    const sl=document.createElement('div'); sl.className='dnd-slot'; sl.innerHTML='<div>여기에 놓기 ⤓</div>';
+    (ln.querySelector('.dnd-strip')||h4).insertAdjacentElement('afterend',sl); void sl.offsetHeight; sl.style.height=(S.h+10+6)+'px';
+    const k=ln.querySelector('h4 .k'); if(k){ const m=/(\d+)\/(\d+)/.exec(k.textContent); if(m){ ln._k=k.textContent; k.textContent=m[2]+' → '+(Number(m[2])+1); k.style.cssText+=';background:var(--ac);color:#fff'; } }
+  }
+  function closeSlot(instant){
+    const ln=openLn; if(!ln) return; openLn=null; ln.classList.remove('dnd-open');
+    const sl=ln.querySelector('.dnd-slot'); if(sl){ if(instant){ sl.remove(); } else { sl.style.height='0px'; setTimeout(()=>sl.remove(),400); } }
+    ln.querySelectorAll(':scope>.cd.dnd-mini').forEach(c=>{ c.classList.remove('dnd-mini'); setTimeout(()=>{ c.style.maxHeight=''; },380); });
+    const k=ln.querySelector('h4 .k'); if(k&&ln._k){ k.textContent=ln._k; k.style.background=''; k.style.color=''; ln._k=null; }
+  }
   function hit(x,y){
     if(ghost) ghost.style.display='none'; const el=document.elementFromPoint(x,y); if(ghost) ghost.style.display='';
     if(!el) return null;
-    const dk=el.closest&&el.closest('#dndDock .dk'); if(dk){ const k=dk.getAttribute('data-k'); return {k:k,el:dk,ok:S.T.some(z=>z.k===k)}; }
-    const ln=el.closest&&el.closest('#kb .ln'); if(ln){ const i=[...$('kb').children].indexOf(ln); const t=S.T.find(z=>z.col===i); return {k:t?t.k:null,el:ln,ok:!!t}; }
+    const dk=el.closest&&el.closest('#dndDock .dk'); if(dk){ const k=dk.getAttribute('data-k'); const t=S.T.find(z=>z.k===k); return {k:k,el:dk,ok:!!t,ln:t?lns()[t.col]:null}; }
+    const ln=el.closest&&el.closest('#kb .ln'); if(ln){ const i=lns().indexOf(ln); const t=S.T.find(z=>z.col===i); return {k:t?t.k:null,el:ln,ok:!!t,ln:ln}; }
     return null;
   }
   function move(x,y){
-    lastXY=[x,y]; if(ghost) ghost.style.transform='translate('+(x+12)+'px,'+(y+12)+'px) rotate(-3deg)';
+    lastXY=[x,y]; if(ghost) ghost.style.transform='translate('+(x-S.dx)+'px,'+(y-S.dy)+'px) scale(1.035)';
     document.querySelectorAll('.dnd-hot,.hot').forEach(e=>e.classList.remove('dnd-hot','hot'));
-    const h=hit(x,y); S.h=h; if(h&&h.ok) h.el.classList.add(h.el.classList.contains('dk')?'hot':'dnd-hot');
-    if(ghost) ghost.querySelector('small').textContent=(h&&h.ok)?('→ '+LAB[h.k][0].replace(/^\S+ /,'')+' (놓으면 창이 열려요)'):'끌어서 옮길 칸에 놓으세요';
+    const h=hit(x,y), prev=S.h2; S.h=S.h; S.hit=h; 
+    if(h&&h.ok){ if(h.el.classList.contains('dk')) h.el.classList.add('hot'); openSlot(h.ln); const c=COLN[S.T.find(z=>z.k===h.k).col]; setLab('→ '+c+' · 놓으면 창이 열려요',getComputedStyle(h.ln).getPropertyValue('--ac')||'#e6007e',true); }
+    else { closeSlot(); if(h&&h.ln&&!h.ok){ setLab('🚫 여기로는 옮길 수 없어요','#6d6678',false); if(S.badLn!==h.ln){ S.badLn=h.ln; h.ln.classList.remove('dnd-shake'); void h.ln.offsetWidth; h.ln.classList.add('dnd-shake'); } } else { S.badLn=null; setLab('옮길 칸에 놓으세요','#6d6678',false); } }
   }
   function autoScroll(){
     const y=lastXY[1], H=innerHeight, z=70; let d=0; if(y<z) d=-(z-y)/4; else if(y>H-z-60) d=(y-(H-z-60))/4;
     if(!d) return; let p=$('kb'); while(p&&p!==document.body){ const cs=getComputedStyle(p); if(/(auto|scroll)/.test(cs.overflowY)&&p.scrollHeight>p.clientHeight+2){ p.scrollTop+=d; return; } p=p.parentElement; } window.scrollBy(0,d);
   }
   function end(drop){
-    clearTimeout(tmr); clearInterval(scrollT); if(!S) return; const was=S.started, h=S.h, r=S.r; const card=S.card;
-    if(ghost){ ghost.remove(); ghost=null; } if(dock){ dock.remove(); dock=null; }
+    clearTimeout(tmr); clearInterval(scrollT); if(!S) return; const was=S.started, h=S.hit, r=S.r; const card=S.card;
+    const slot=openLn&&openLn.querySelector('.dnd-slot'); const sr=slot?slot.getBoundingClientRect():null; const gh=ghost; ghost=null;
+    if(gh){ if(drop&&h&&h.ok&&sr){ gh.style.transition='transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s'; gh.style.transform='translate('+sr.left+'px,'+sr.top+'px)'; gh.style.opacity='0'; setTimeout(()=>gh.remove(),300); } else { const rc=card.getBoundingClientRect(); gh.style.transition='transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s'; gh.style.transform='translate('+rc.left+'px,'+rc.top+'px)'; gh.style.opacity='0'; setTimeout(()=>gh.remove(),300); } }
+    if(dock){ dock.remove(); dock=null; }
     document.body.classList.remove('dnd-on'); const kb=$('kb'); kb.classList.remove('dnd');
-    kb.querySelectorAll('.dnd-strip').forEach(e=>e.remove()); kb.querySelectorAll('.dnd-ok,.dnd-no,.dnd-hot').forEach(e=>e.classList.remove('dnd-ok','dnd-no','dnd-hot')); card.classList.remove('dnd-src');
+    closeSlot(); kb.querySelectorAll('.dnd-strip').forEach(e=>e.remove()); kb.querySelectorAll('.dnd-ok,.dnd-no,.dnd-hot,.dnd-shake').forEach(e=>e.classList.remove('dnd-ok','dnd-no','dnd-hot','dnd-shake')); card.classList.remove('dnd-src');
     DND.on=false; const pend=DND.pend; DND.pend=null; S=null;
     if(was){ const f=function(ev){ ev.stopPropagation(); ev.preventDefault(); window.removeEventListener('click',f,true); }; window.addEventListener('click',f,true); setTimeout(()=>window.removeEventListener('click',f,true),400); }
     if(pend!=null){ try{ kbSet(pend); }catch(e){} }
@@ -8616,7 +8652,7 @@ var DND={on:false,pend:null};
   document.addEventListener('pointerdown',function(e){
     if(S||e.button>0) return; const card=e.target.closest&&e.target.closest('#kb .cd[onclick^="op("]'); if(!card||e.target.closest('button,a,input,select,textarea,label')) return;
     if(typeof cur!=='undefined'&&cur!==2) return; const r=(D.rows||[]).find(v=>v.row===rowOf(card)); if(!r||!targetsOf(r).length) return;
-    S={card:card,r:r,x:e.clientX,y:e.clientY,id:e.pointerId,touch:e.pointerType==='touch',started:false,h:null};
+    S={card:card,r:r,x:e.clientX,y:e.clientY,id:e.pointerId,touch:e.pointerType==='touch',started:false,hit:null};
     if(S.touch){ tmr=setTimeout(()=>{ if(S&&!S.started){ S.started=true; begin(S.x,S.y); } },380); }
   },true);
   document.addEventListener('pointermove',function(e){
