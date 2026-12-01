@@ -40,7 +40,13 @@
   var isMobile=/iphone|ipad|ipod|android|mobile/i.test(navigator.userAgent)||(/Mac/i.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
   function showBell(){ bell.style.display=isMobile?'block':'none'; }
   /* 알림 주소(토큰)를 앱 주소 뒤에 붙여 앱에 전달한다 (앱은 로그인한 계정과 연결해 서버에 등록) */
-  function loadApp(tok){ USED=tok||''; frame.src=BASE+(tok?('?fcm='+encodeURIComponent(tok)+'&plat='+(isIOS?'ios':'android')):''); }
+  function loadApp(tok){
+    USED=tok||''; var q=[];
+    if(tok){ q.push('fcm='+encodeURIComponent(tok)); q.push('plat='+(isIOS?'ios':'android')); }
+    /* TV 전용 화면 크기 버튼: 주소 끝에 ?tv=1 (해제는 ?tv=0) 을 붙여 열면 앱 화면에 그대로 전달한다 */
+    var m=/[?&]tv=([01])/.exec(location.search); if(m) q.push('tv='+m[1]);
+    frame.src=BASE+(q.length?('?'+q.join('&')):'');
+  }
   var saved=''; try{ saved=localStorage.getItem('apFcm')||''; }catch(e){}
   loadApp(saved);
   /* 앱 안의 '새 버전 안내'에서 업데이트를 누르면 앱 화면(iframe)만 새로 불러온다 */
