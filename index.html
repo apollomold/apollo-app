@@ -51,6 +51,23 @@
   loadApp(saved);
   /* 앱 안의 '새 버전 안내'에서 업데이트를 누르면 앱 화면(iframe)만 새로 불러온다 */
   window.addEventListener('message',function(e){ if(e&&e.data&&e.data.apollo==='reload'){ var u=frame.src||BASE; frame.src=u.replace(/([?&])r=\d+&?/,'$1').replace(/[?&]$/,'')+(u.indexOf('?')>-1?'&':'?')+'r='+Date.now(); } });
+  /* 음성 인식 다리: Apps Script 화면 안에서는 구글 쪽 제한으로 마이크가 막히므로, 바깥(이 페이지)에서 듣고 글자만 앱에 돌려준다 */
+  var SRC=null;
+  window.addEventListener('message',function(e){
+    var d=e&&e.data; if(!d||d.apollo!=='sr'&&d.apollo!=='srStop') return;
+    var src=e.source, id=d.id, send=function(o){ o.apollo='srr'; o.id=id; try{ src.postMessage(o,'*'); }catch(x){} };
+    if(d.apollo==='srStop'){ try{ SRC&&SRC.stop(); }catch(x){} return; }
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    send({type:'ack',ok:!!SR});
+    if(!SR){ send({type:'error',error:'unsupported'}); send({type:'end'}); return; }
+    try{ SRC&&SRC.abort(); }catch(x){}
+    var rc; try{ rc=new SR(); }catch(x){ send({type:'error',error:String(x&&x.message||x)}); send({type:'end'}); return; }
+    SRC=rc; rc.lang=d.lang||'ko-KR'; rc.interimResults=true; rc.continuous=!!d.continuous;
+    rc.onresult=function(ev){ var t='',fin=false; for(var i=0;i<ev.results.length;i++){ t+=ev.results[i][0].transcript; if(ev.results[i].isFinal) fin=true; } send({type:fin?'final':'partial',text:t}); };
+    rc.onerror=function(ev){ send({type:'error',error:ev.error||'error'}); };
+    rc.onend=function(){ if(SRC===rc) SRC=null; send({type:'end'}); };
+    try{ rc.start(); }catch(x){ send({type:'error',error:String(x&&x.message||x)}); send({type:'end'}); }
+  });
   frame.addEventListener('load',function(){ var m=$('msg'); if(m) m.remove(); });
 
   var supported=('serviceWorker' in navigator)&&('Notification' in window)&&('PushManager' in window);
